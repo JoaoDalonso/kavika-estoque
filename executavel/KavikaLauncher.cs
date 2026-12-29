@@ -2,12 +2,20 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace KavikaEstoque
 {
     internal static class Launcher
     {
+        private delegate bool ConsoleCtrlDelegate(int ctrlType);
+
+        [DllImport("kernel32.dll")]
+        private static extern bool SetConsoleCtrlHandler(ConsoleCtrlDelegate handlerRoutine, bool add);
+
+        private static ConsoleCtrlDelegate _ctrlHandler;
+
         private static int Main(string[] args)
         {
             Console.Title = "Kavika Estoque";
@@ -62,6 +70,20 @@ namespace KavikaEstoque
                 {
                     e.Cancel = true;
                 };
+
+                _ctrlHandler = ctrlType =>
+                {
+                    try
+                    {
+                        if (!proc.HasExited)
+                        {
+                            proc.WaitForExit(4500);
+                        }
+                    }
+                    catch { }
+                    return false;
+                };
+                SetConsoleCtrlHandler(_ctrlHandler, true);
 
                 proc.WaitForExit();
                 if (proc.ExitCode != 0)

@@ -25,26 +25,7 @@ if not exist "%JAR%" (
     exit /b 1
 )
 
-netstat -an | findstr /R /C:":3306 .*:0 " >nul
-if not errorlevel 1 goto mysql_ok
-
-if exist "C:\xampp\mysql\bin\mysqld.exe" (
-    echo Iniciando o MySQL do XAMPP...
-    start "MySQL Kavika" /min "C:\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\xampp\mysql\bin\my.ini" --standalone --console
-    for /l %%i in (1,1,40) do (
-        netstat -an | findstr /R /C:":3306 .*:0 " >nul
-        if not errorlevel 1 goto mysql_ok
-        timeout /t 1 >nul
-    )
-)
-
-echo [ERRO] O MySQL nao esta rodando na porta 3306.
-echo        Inicie o MySQL ^(XAMPP / MySQL Server / docker compose up -d^) e execute este arquivo de novo.
-pause
-exit /b 1
-
-:mysql_ok
-echo MySQL pronto. Iniciando o Kavika Estoque...
+echo Iniciando o Kavika Estoque ^(o MySQL local do XAMPP sobe automaticamente, se necessario^)...
 echo Feche esta janela para encerrar o sistema ^(os dados ficam salvos^).
 java -jar "%JAR%"
-pause
+if errorlevel 1 pause
