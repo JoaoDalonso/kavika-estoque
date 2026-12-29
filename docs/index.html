@@ -1,142 +1,253 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-modo="web">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kavika Estoque — Controle Local de Produção e Estoque</title>
+    <title>Kavika Estoque</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>K</text></svg>">
-    <style>
-        :root {
-            --azul: #1e3a8a;
-            --azul-escuro: #172554;
-            --azul-claro: #dbeafe;
-            --verde: #15803d;
-            --fundo: #f1f5f9;
-            --borda: #e2e8f0;
-            --texto: #0f172a;
-            --cinza: #475569;
-            --raio: 14px;
-            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-        }
-        * { box-sizing: border-box; }
-        body { margin: 0; background: var(--fundo); color: var(--texto); line-height: 1.55; }
-        header {
-            background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
-            color: #fff;
-            padding: 36px 24px 44px;
-        }
-        .wrap { max-width: 980px; margin: 0 auto; }
-        .marca { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-        .logo {
-            width: 48px; height: 48px; border-radius: 12px; background: #fff; color: var(--azul);
-            display: grid; place-items: center; font-weight: 800; font-size: 1.6rem; flex-shrink: 0;
-        }
-        h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); }
-        .sub { margin: 10px 0 22px; color: #dbeafe; max-width: 68ch; font-size: 1.03rem; }
-        .botoes { display: flex; gap: 12px; flex-wrap: wrap; }
-        .btn {
-            display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px;
-            font-weight: 600; text-decoration: none; font-size: .96rem; transition: transform .1s ease, opacity .15s;
-        }
-        .btn:hover { transform: translateY(-1px); opacity: .95; }
-        .btn-primario { background: #fff; color: var(--azul); }
-        .btn-secundario { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.28); }
-        main { padding: 26px 24px 56px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
-        .cartao {
-            background: #fff; border: 1px solid var(--borda); border-radius: var(--raio);
-            padding: 20px 22px; box-shadow: 0 1px 3px rgba(15,23,42,.06); margin-bottom: 18px;
-        }
-        .cartao h2 { margin: 0 0 10px; font-size: 1.12rem; color: var(--azul); }
-        .cartao h3 { margin: 0 0 6px; font-size: 1rem; }
-        .cartao p, .cartao li { color: var(--cinza); margin: 6px 0; }
-        ol, ul { padding-left: 20px; margin: 8px 0; }
-        code {
-            background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px;
-            padding: 1px 6px; font-size: .9em; color: #0f172a;
-        }
-        .aviso {
-            background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-            border-radius: 10px; padding: 14px 16px; font-size: .92rem; margin-top: 12px;
-        }
-        .tag {
-            display: inline-block; background: var(--azul-claro); color: var(--azul);
-            font-weight: 700; font-size: .78rem; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
-        }
-        footer { text-align: center; color: var(--cinza); font-size: .86rem; padding: 12px 24px 32px; }
-    </style>
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header>
-    <div class="wrap">
-        <div class="marca">
-            <div class="logo">K</div>
-            <div>
-                <div style="font-size:.82rem;letter-spacing:.08em;opacity:.85;font-weight:700">KAVIKA</div>
-                <h1>Kavika Estoque &amp; Produção</h1>
-            </div>
-        </div>
-        <p class="sub">
-            Sistema local em Java + Spring Boot com banco MySQL no computador, backup automático no HD e geração de
-            planilha Excel completa (.xlsx) com 6 abas.
-        </p>
-        <div class="botoes">
-            <a class="btn btn-primario" href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/KavikaEstoque-Portatil-Windows.zip">
-                ⬇ Baixar para Windows (Portátil com Java 21)
-            </a>
-            <a class="btn btn-secundario" href="http://localhost:8085/" target="_blank" rel="noopener">
-                🖥 Abrir sistema local (localhost:8085)
-            </a>
-            <a class="btn btn-secundario" href="https://github.com/JoaoDalonso/kavika-estoque">
-                Ver código no GitHub
-            </a>
-        </div>
-    </div>
+<header class="topo">
+    <div class="marca"><span class="logo">K</span><div><strong>KAVIKA</strong><small>Controle de Estoque e Produção</small></div></div>
+    <nav id="abas" aria-label="Seções">
+        <button class="aba ativa" data-aba="lancar">📝 Lançar produção</button>
+        <button class="aba" data-aba="estoque">📦 Estoque</button>
+        <button class="aba" data-aba="historico">🕘 Histórico</button>
+        <button class="aba" data-aba="relatorios">📊 Relatórios e backup</button>
+    </nav>
+    <div id="pill-backup" class="pill" title="Estado do backup local">backup…</div>
 </header>
 
-<main class="wrap">
-    <div class="cartao">
-        <span class="tag">Como rodar no computador (3 passos)</span>
-        <h2>Instalação rápida no Windows</h2>
-        <ol>
-            <li>Tenha o <b>MySQL</b> instalado localmente (por exemplo, o XAMPP). O sistema inicia o MySQL do XAMPP automaticamente ao abrir.</li>
-            <li>Baixe o arquivo <a href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/KavikaEstoque-Portatil-Windows.zip">KavikaEstoque-Portatil-Windows.zip</a> e extraia a pasta <code>KavikaEstoque</code> em qualquer lugar do computador (não precisa instalar Java).</li>
-            <li>Abra a pasta extraída e dê duplo clique em <code>KavikaEstoque.exe</code> — o navegador abrirá automaticamente em <code>http://localhost:8085</code>.</li>
-        </ol>
-        <div class="aviso">
-            <b>Nota técnica:</b> esta página no GitHub Pages serve apenas como portal de acesso e download. Como o
-            GitHub Pages não executa back-end Java nem banco MySQL, toda a operação, banco de dados e geração de
-            planilhas acontecem <b>100% localmente</b> no computador após abrir o <code>KavikaEstoque.exe</code>.
-        </div>
-    </div>
+<main>
+    <!-- ======================================================= LANÇAR PRODUÇÃO -->
+    <section id="aba-lancar" class="painel">
+        <div class="cards" id="cards-hoje"></div>
 
-    <div class="grid">
-        <div class="cartao">
-            <h3>Lançamento de produção</h3>
-            <p>Informe o item criado, a quantidade produzida e os insumos consumidos (manual ou pela receita padrão). Os insumos são debitados e o item criado é somado ao estoque.</p>
+        <div id="boas-vindas" class="cartao aviso-inicio oculto">
+            <div>
+                <strong>Primeiros passos:</strong> cadastre seus <b>insumos</b> (ex.: mão francesa, parafuso) e os
+                <b>itens criados</b> para começar a lançar a produção.
+            </div>
+            <div class="acoes-inicio">
+                <button type="button" class="btn leve" id="btn-inicio-insumo">＋ Cadastrar insumo</button>
+                <button type="button" class="btn primario" id="btn-inicio-item">＋ Cadastrar item criado</button>
+            </div>
         </div>
-        <div class="cartao">
-            <h3>Persistência segura no HD</h3>
-            <p>Tudo fica salvo no MySQL local e em cópias automáticas JSON + planilhas diárias em <code>%USERPROFILE%\KavikaEstoque\</code>. Limpar o cache/histórico do navegador não apaga nada.</p>
-        </div>
-        <div class="cartao">
-            <h3>Planilha Excel completa</h3>
-            <p>Exporta arquivo <code>.xlsx</code> com 6 abas: <b>Resumo</b>, <b>Cálculo por Item</b>, <b>Lançamentos</b>, <b>Detalhe de Insumos</b>, <b>Estoque Atual</b> e <b>Movimentações</b>.</p>
-        </div>
-    </div>
 
-    <div class="cartao">
-        <h2>Downloads alternativos</h2>
-        <ul>
-            <li><a href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/KavikaEstoque-Portatil-Windows.zip">KavikaEstoque-Portatil-Windows.zip</a> — pacote completo com Java 21 embutido e <code>KavikaEstoque.exe</code>.</li>
-            <li><a href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/kavika-estoque.jar">kavika-estoque.jar</a> — arquivo executável Java puro (requer Java 21 instalado).</li>
-            <li><a href="https://github.com/JoaoDalonso/kavika-estoque/releases">Todas as versões (GitHub Releases)</a></li>
-        </ul>
-    </div>
+        <div class="grade-2">
+            <form id="form-producao" class="cartao" autocomplete="off">
+                <h2>Novo lançamento</h2>
+                <div class="linha">
+                    <label class="campo">Operador
+                        <input id="p-operador" list="lista-operadores" maxlength="80" placeholder="Quem montou?">
+                        <datalist id="lista-operadores"></datalist>
+                    </label>
+                    <label class="campo grande">Item criado *
+                        <select id="p-item" required></select>
+                    </label>
+                    <label class="campo pequeno">Qtd. produzida *
+                        <input id="p-qtd" type="number" min="1" max="1000000" value="1" required>
+                    </label>
+                </div>
+
+                <div class="insumos-cabecalho">
+                    <h3>Insumos usados nesse item</h3>
+                    <div>
+                        <button type="button" class="btn leve" id="btn-receita" title="Preenche com a receita padrão × quantidade">↻ Usar receita padrão</button>
+                        <button type="button" class="btn leve" id="btn-add-insumo">＋ Adicionar insumo</button>
+                    </div>
+                </div>
+                <div id="p-insumos" class="lista-insumos"></div>
+
+                <label class="campo">Observação
+                    <textarea id="p-obs" rows="2" maxlength="500" placeholder="Opcional"></textarea>
+                </label>
+
+                <label class="check">
+                    <input type="checkbox" id="p-estoque" checked>
+                    Somar o item criado ao estoque (desmarque para apenas contabilizar a produção do dia)
+                </label>
+
+                <details class="avancado">
+                    <summary>Lançar em outra data/hora (esqueci de lançar)</summary>
+                    <label class="campo">Data e hora
+                        <input id="p-datahora" type="datetime-local">
+                    </label>
+                </details>
+
+                <div class="acoes">
+                    <button type="submit" class="btn primario grande" id="btn-registrar">✔ Registrar produção</button>
+                    <button type="button" class="btn" id="btn-limpar">Limpar</button>
+                </div>
+            </form>
+
+            <aside class="cartao" id="resumo-calculo">
+                <h2>Cálculo do lançamento</h2>
+                <div id="calculo-conteudo" class="vazio">Escolha o item criado e informe os insumos.</div>
+            </aside>
+        </div>
+
+        <div class="cartao">
+            <div class="titulo-linha">
+                <h2>Lançamentos de hoje</h2>
+                <button class="btn leve" id="btn-atualizar-hoje">↻ Atualizar</button>
+            </div>
+            <div class="tabela-wrap"><table id="tb-hoje"></table></div>
+        </div>
+    </section>
+
+    <!-- ======================================================= ESTOQUE -->
+    <section id="aba-estoque" class="painel oculto">
+        <div class="cartao">
+            <div class="titulo-linha">
+                <h2>Produtos e saldos</h2>
+                <button class="btn primario" id="btn-novo-produto">＋ Novo produto</button>
+            </div>
+            <div class="filtros">
+                <input id="e-busca" type="search" placeholder="Buscar por nome ou código…">
+                <select id="e-tipo">
+                    <option value="">Todos os tipos</option>
+                    <option value="INSUMO">Insumos</option>
+                    <option value="ITEM_CRIADO">Itens criados</option>
+                </select>
+                <label class="check"><input type="checkbox" id="e-inativos"> Mostrar inativos</label>
+            </div>
+            <div class="tabela-wrap"><table id="tb-estoque"></table></div>
+        </div>
+    </section>
+
+    <!-- ======================================================= HISTÓRICO -->
+    <section id="aba-historico" class="painel oculto">
+        <div class="cartao">
+            <div class="titulo-linha"><h2>Histórico</h2></div>
+            <div class="filtros">
+                <label class="campo inline">De <input type="date" id="h-inicio"></label>
+                <label class="campo inline">Até <input type="date" id="h-fim"></label>
+                <select id="h-visao">
+                    <option value="lancamentos">Lançamentos de produção</option>
+                    <option value="movimentacoes">Todas as movimentações de estoque</option>
+                </select>
+                <button class="btn" id="btn-historico">Buscar</button>
+            </div>
+            <div class="tabela-wrap"><table id="tb-historico"></table></div>
+        </div>
+    </section>
+
+    <!-- ======================================================= RELATÓRIOS -->
+    <section id="aba-relatorios" class="painel oculto">
+        <div class="cartao">
+            <div class="titulo-linha"><h2>Relatório do período</h2></div>
+            <div class="filtros">
+                <label class="campo inline">De <input type="date" id="r-inicio"></label>
+                <label class="campo inline">Até <input type="date" id="r-fim"></label>
+                <button class="btn leve" data-atalho="hoje">Hoje</button>
+                <button class="btn leve" data-atalho="ontem">Ontem</button>
+                <button class="btn leve" data-atalho="semana">7 dias</button>
+                <button class="btn leve" data-atalho="mes">Mês atual</button>
+                <button class="btn" id="btn-relatorio">Ver na tela</button>
+                <button class="btn primario" id="btn-excel">⬇ Baixar planilha Excel</button>
+            </div>
+            <div id="relatorio-conteudo" class="vazio">Escolha o período e clique em “Ver na tela” ou baixe a planilha completa.</div>
+        </div>
+
+        <div class="cartao">
+            <div class="titulo-linha">
+                <h2>Backup local (HD)</h2>
+                <a class="btn leve oculto" id="lnk-versao-desktop" href="https://github.com/JoaoDalonso/kavika-estoque/releases" target="_blank" rel="noopener">💻 Versão desktop (.exe)</a>
+            </div>
+            <p id="backup-ajuda" class="texto-ajuda">Os dados ficam no banco MySQL do computador e, a cada alteração, uma cópia completa é gravada
+                automaticamente em arquivos no HD (fora do navegador). Limpar histórico/cache do navegador <strong>não apaga nada</strong>.</p>
+            <div id="backup-status" class="vazio">Carregando…</div>
+            <div class="filtros">
+                <button type="button" class="btn primario" id="btn-backup-agora">💾 Fazer backup agora</button>
+                <button type="button" class="btn" id="btn-snapshot">⬇ Baixar cópia (.json)</button>
+                <label class="btn" for="arq-restaurar">⬆ Restaurar de arquivo…</label>
+                <input type="file" id="arq-restaurar" accept=".json,application/json" hidden>
+            </div>
+            <div id="backup-controles-web" class="oculto">
+                <div class="filtros">
+                    <button type="button" class="btn primario" id="btn-vincular-hd">📁 Vincular pasta no HD (auto-save)</button>
+                    <button type="button" class="btn leve oculto" id="btn-reautorizar-hd">🔓 Reautorizar pasta no HD</button>
+                    <button type="button" class="btn oculto" id="btn-desvincular-hd">Desvincular pasta</button>
+                    <button type="button" class="btn" id="btn-exportar-sql">⬇ Exportar SQL (MySQL)</button>
+                </div>
+                <label class="check">
+                    <input type="checkbox" id="cfg-saldo-negativo" checked>
+                    Permitir saldo negativo ao lançar produção (desmarque para bloquear quando faltar insumo)
+                </label>
+            </div>
+        </div>
+    </section>
 </main>
 
-<footer>
-    Kavika Estoque · Java 21 · Spring Boot 3.5 · Flyway · MySQL · Apache POI
-</footer>
+<!-- ======================================================= DIÁLOGOS -->
+<dialog id="dlg-produto">
+    <form method="dialog" id="form-produto" autocomplete="off">
+        <h2 id="dlg-produto-titulo">Novo produto</h2>
+        <div class="linha">
+            <label class="campo">Código *<input id="f-codigo" maxlength="40" required></label>
+            <label class="campo grande">Nome *<input id="f-nome" maxlength="150" required></label>
+        </div>
+        <div class="linha">
+            <label class="campo">Tipo *
+                <select id="f-tipo">
+                    <option value="INSUMO">Insumo (peça consumida)</option>
+                    <option value="ITEM_CRIADO">Item criado (montado)</option>
+                </select>
+            </label>
+            <label class="campo pequeno">Unidade<input id="f-unidade" maxlength="20" value="un"></label>
+            <label class="campo pequeno">Estoque mínimo<input id="f-minimo" type="number" min="0" value="0"></label>
+            <label class="campo pequeno" id="f-saldo-wrap">Saldo inicial<input id="f-saldo" type="number" min="0" value="0"></label>
+        </div>
+        <div id="f-receita-wrap">
+            <div class="insumos-cabecalho">
+                <h3>Receita padrão (opcional) — insumos para 1 unidade</h3>
+                <button type="button" class="btn leve" id="f-add-receita">＋ Adicionar insumo</button>
+            </div>
+            <div id="f-receita" class="lista-insumos"></div>
+        </div>
+        <div class="acoes">
+            <button type="button" class="btn" data-fechar>Cancelar</button>
+            <button type="submit" class="btn primario">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlg-mov">
+    <form method="dialog" id="form-mov" autocomplete="off">
+        <h2 id="dlg-mov-titulo">Movimentação</h2>
+        <p id="dlg-mov-info" class="texto-ajuda"></p>
+        <label class="campo"><span id="dlg-mov-rotulo">Quantidade</span>
+            <input id="m-qtd" type="number" min="0" required>
+        </label>
+        <label class="campo">Observação
+            <input id="m-obs" maxlength="500" placeholder="Ex.: nota fiscal, motivo…">
+        </label>
+        <div class="acoes">
+            <button type="button" class="btn" data-fechar>Cancelar</button>
+            <button type="submit" class="btn primario">Confirmar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlg-estorno">
+    <form method="dialog" id="form-estorno" autocomplete="off">
+        <h2>Estornar lançamento</h2>
+        <p id="dlg-estorno-info" class="texto-ajuda"></p>
+        <label class="campo">Motivo do estorno *
+            <input id="x-motivo" maxlength="300" required placeholder="Ex.: lançado em duplicidade">
+        </label>
+        <div class="acoes">
+            <button type="button" class="btn" data-fechar>Cancelar</button>
+            <button type="submit" class="btn perigo">Estornar</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+<script src="vendor/exceljs.min.js"></script>
+<script src="js/motor-local.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

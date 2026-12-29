@@ -152,15 +152,30 @@
         </div>
 
         <div class="cartao">
-            <div class="titulo-linha"><h2>Backup local (HD)</h2></div>
-            <p class="texto-ajuda">Os dados ficam no banco MySQL do computador e, a cada alteração, uma cópia completa é gravada
+            <div class="titulo-linha">
+                <h2>Backup local (HD)</h2>
+                <a class="btn leve oculto" id="lnk-versao-desktop" href="https://github.com/JoaoDalonso/kavika-estoque/releases" target="_blank" rel="noopener">💻 Versão desktop (.exe)</a>
+            </div>
+            <p id="backup-ajuda" class="texto-ajuda">Os dados ficam no banco MySQL do computador e, a cada alteração, uma cópia completa é gravada
                 automaticamente em arquivos no HD (fora do navegador). Limpar histórico/cache do navegador <strong>não apaga nada</strong>.</p>
             <div id="backup-status" class="vazio">Carregando…</div>
             <div class="filtros">
-                <button class="btn primario" id="btn-backup-agora">💾 Fazer backup agora</button>
-                <a class="btn" id="lnk-snapshot" href="/api/backup/snapshot">⬇ Baixar cópia (.json)</a>
+                <button type="button" class="btn primario" id="btn-backup-agora">💾 Fazer backup agora</button>
+                <button type="button" class="btn" id="btn-snapshot">⬇ Baixar cópia (.json)</button>
                 <label class="btn" for="arq-restaurar">⬆ Restaurar de arquivo…</label>
                 <input type="file" id="arq-restaurar" accept=".json,application/json" hidden>
+            </div>
+            <div id="backup-controles-web" class="oculto">
+                <div class="filtros">
+                    <button type="button" class="btn primario" id="btn-vincular-hd">📁 Vincular pasta no HD (auto-save)</button>
+                    <button type="button" class="btn leve oculto" id="btn-reautorizar-hd">🔓 Reautorizar pasta no HD</button>
+                    <button type="button" class="btn oculto" id="btn-desvincular-hd">Desvincular pasta</button>
+                    <button type="button" class="btn" id="btn-exportar-sql">⬇ Exportar SQL (MySQL)</button>
+                </div>
+                <label class="check">
+                    <input type="checkbox" id="cfg-saldo-negativo" checked>
+                    Permitir saldo negativo ao lançar produção (desmarque para bloquear quando faltar insumo)
+                </label>
             </div>
         </div>
     </section>

@@ -33,8 +33,9 @@ nav { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
        cursor: pointer; font-size: .95rem; }
 .aba:hover { background: rgba(255,255,255,.12); color: #fff; }
 .aba.ativa { background: #fff; color: var(--azul); font-weight: 600; }
-.pill { font-size: .78rem; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.18); }
+.pill { font-size: .78rem; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.18); cursor: pointer; }
 .pill.ok { background: #16a34a; }
+.pill.aviso { background: #ca8a04; }
 .pill.erro { background: #dc2626; }
 
 main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 60px; }

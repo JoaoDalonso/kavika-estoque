@@ -51,13 +51,20 @@ Aba *Relatórios e backup* → período → **Baixar planilha Excel** (ou `GET /
 | Estoque Atual | saldo, mínimo e situação (OK / baixo / negativo) |
 | Movimentações | razão completo com saldo após cada movimento |
 
-## Executando
+## Como usar na Web (GitHub Pages)
+
+Acesse direto pelo navegador sem instalar nada: https://joaodalonso.github.io/kavika-estoque/
+
+- Funciona 100% no navegador com armazenamento persistente em **IndexedDB**.
+- Na aba **Relatórios e backup**, você pode **vincular uma pasta do HD** (Chrome/Edge) para gravar automaticamente o backup JSON e a planilha diária (`.xlsx`) fora do navegador — assim, mesmo apagando o histórico, os dados não se perdem.
+- Também permite baixar a planilha Excel completa (`.xlsx` com 6 abas) e exportar `.sql` para MySQL.
+
+## Executando localmente (Java + MySQL)
 
 Pré-requisitos: **MySQL** (XAMPP, MySQL Server ou `docker compose up -d`). O banco `kavika_estoque` e as tabelas são criados automaticamente (Flyway).
 
-### Opção 1 — Download pronto / Executável local (duplo clique)
+### Opção 1 — Release portátil / Executável local (duplo clique)
 
-- **Portal e download no GitHub Pages:** https://joaodalonso.github.io/kavika-estoque/
 - **Release portátil (Windows, Java 21 embutido):** baixe `KavikaEstoque-Portatil-Windows.zip` em [GitHub Releases](https://github.com/JoaoDalonso/kavika-estoque/releases), extraia e execute `KavikaEstoque.exe` (não precisa instalar Java).
 - **Gerar executáveis localmente:** para compilar `KavikaEstoque.exe` e o pacote portátil `dist\KavikaEstoque\` a partir do código-fonte, execute:
 

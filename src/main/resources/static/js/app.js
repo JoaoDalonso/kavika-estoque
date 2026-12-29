@@ -30,7 +30,16 @@ function toast(msg, tipo = '') {
     setTimeout(() => el.remove(), tipo === 'erro' ? 7000 : 3500);
 }
 
+const usaMotorLocal = () => Boolean(window.KavikaLocalApi) && (
+    document.documentElement.dataset.modo === 'web'
+    || location.protocol === 'file:'
+    || location.hostname.endsWith('github.io')
+);
+
 async function api(url, opcoes = {}) {
+    if (usaMotorLocal()) {
+        return window.KavikaLocalApi.request(url, opcoes);
+    }
     const init = {...opcoes};
     if (init.json !== undefined) {
         init.method = init.method || 'POST';
@@ -57,7 +66,7 @@ async function api(url, opcoes = {}) {
 }
 
 async function baixar(url, nomePadrao) {
-    const resp = await api(url);
+    const resp = usaMotorLocal() ? await window.KavikaLocalApi.request(url) : await api(url);
     const blob = await resp.blob();
     const disp = resp.headers.get('content-disposition') || '';
     const m = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disp);
@@ -528,13 +537,25 @@ async function verRelatorio() {
 async function carregarBackupStatus() {
     try {
         const s = await api('/api/backup/status');
+        const modoWeb = s.modo === 'web';
+        $('#backup-controles-web')?.classList.toggle('oculto', !modoWeb);
+        $('#lnk-versao-desktop')?.classList.toggle('oculto', !modoWeb);
+        if (modoWeb) {
+            $('#backup-ajuda').innerHTML = 'Seus dados ficam gravados no armazenamento persistente do navegador (<b>IndexedDB</b>). '
+                + 'Para não perder nada mesmo se apagar todo o histórico do navegador, clique em <b>Vincular pasta no HD</b> (Chrome/Edge) '
+                + 'ou baixe uma cópia <code>.json</code>.';
+            $('#btn-vincular-hd').classList.toggle('oculto', !s.hdDisponivel);
+            $('#btn-reautorizar-hd').classList.toggle('oculto', !(s.hdVinculado && s.hdPermissao !== 'granted'));
+            $('#btn-desvincular-hd').classList.toggle('oculto', !s.hdVinculado);
+            $('#cfg-saldo-negativo').checked = estado.sistema.permitirSaldoNegativo;
+        }
         $('#backup-status').className = '';
         $('#backup-status').innerHTML = `
-            <div class="calc-linha"><span>Pasta no HD</span><b>${esc(s.pasta)}</b></div>
-            <div class="calc-linha"><span>Backup automático</span><b>${s.habilitado ? 'Ligado' : 'Desligado'}</b></div>
-            <div class="calc-linha"><span>Backup existente no HD</span><b>${s.existeBackup ? 'Sim' : 'Ainda não'}</b></div>
+            <div class="calc-linha"><span>Destino</span><b>${esc(s.pasta)}</b></div>
+            <div class="calc-linha"><span>Backup automático</span><b>${modoWeb ? (s.hdVinculado ? (s.hdPermissao === 'granted' ? 'Ligado no HD' : 'Aguardando reautorização no HD') : 'IndexedDB (vincule pasta p/ auto-save no HD)') : (s.habilitado ? 'Ligado' : 'Desligado')}</b></div>
+            <div class="calc-linha"><span>Dados salvos</span><b>${s.existeBackup ? 'Sim' : 'Ainda não'}</b></div>
             <div class="calc-linha"><span>Último backup nesta sessão</span><b>${s.ultimoBackupNestaSessao ? fmtDataHora(s.ultimoBackupNestaSessao) : '—'}</b></div>
-            ${s.ultimoErro ? `<div class="erro-box">Último erro: ${esc(s.ultimoErro)}</div>` : ''}`;
+            ${s.ultimoErro ? `<div class="erro-box">Aviso: ${esc(s.ultimoErro)}</div>` : ''}`;
     } catch (e) { toast(e.message, 'erro'); }
 }
 
@@ -543,6 +564,11 @@ async function carregarBackupPill() {
     try {
         const s = await api('/api/backup/status');
         if (s.ultimoErro) { pill.className = 'pill erro'; pill.textContent = '⚠ erro no backup'; }
+        else if (s.modo === 'web') {
+            if (s.hdVinculado && s.hdPermissao === 'granted') { pill.className = 'pill ok'; pill.textContent = '💾 HD + navegador ok'; }
+            else if (s.hdVinculado) { pill.className = 'pill aviso'; pill.textContent = '🔓 reautorizar HD'; }
+            else { pill.className = s.existeBackup ? 'pill ok' : 'pill'; pill.textContent = '🌐 salvo no navegador'; }
+        }
         else if (s.existeBackup) { pill.className = 'pill ok'; pill.textContent = '💾 backup no HD ok'; }
         else { pill.className = 'pill'; pill.textContent = '💾 sem backup ainda'; }
     } catch { pill.className = 'pill erro'; pill.textContent = 'servidor offline'; }
@@ -635,16 +661,51 @@ function ligarEventos() {
         const {ini, fim} = periodoRelatorio();
         return baixar(`/api/relatorios/excel?inicio=${ini}&fim=${fim}`, `kavika-relatorio-${ini}.xlsx`);
     }));
+    $('#pill-backup').addEventListener('click', () => mostrarAba('relatorios'));
     $('#btn-backup-agora').addEventListener('click', ev => acao(ev.currentTarget, async () => {
         const r = await api('/api/backup/agora', {method: 'POST'});
         toast(`Backup gravado em ${r.arquivoJson}`, 'ok');
         carregarBackupStatus(); carregarBackupPill();
     }));
+    $('#btn-snapshot').addEventListener('click', ev => acao(ev.currentTarget, () =>
+        baixar('/api/backup/snapshot', `kavika-backup-${hojeISO()}.json`)));
+    $('#btn-exportar-sql')?.addEventListener('click', ev => acao(ev.currentTarget, () =>
+        baixar('/api/backup/sql', `kavika-mysql-${hojeISO()}.sql`)));
+    $('#btn-vincular-hd')?.addEventListener('click', ev => acao(ev.currentTarget, async () => {
+        const r = await api('/api/backup/vincular-hd', {method: 'POST'});
+        if (r.restaurado) {
+            toast(`Pasta vinculada e restaurados ${r.restaurado.produtos} produtos do backup encontrado no HD.`, 'ok');
+            await iniciarDados();
+        } else {
+            toast(`Pasta no HD vinculada: ${r.arquivoJson}`, 'ok');
+        }
+        carregarBackupStatus(); carregarBackupPill();
+    }));
+    $('#btn-reautorizar-hd')?.addEventListener('click', ev => acao(ev.currentTarget, async () => {
+        const r = await api('/api/backup/reautorizar-hd', {method: 'POST'});
+        toast(`Pasta reautorizada e backup salvo em ${r.arquivoJson}`, 'ok');
+        carregarBackupStatus(); carregarBackupPill();
+    }));
+    $('#btn-desvincular-hd')?.addEventListener('click', ev => acao(ev.currentTarget, async () => {
+        await api('/api/backup/desvincular-hd', {method: 'POST'});
+        toast('Pasta do HD desvinculada.', 'ok');
+        carregarBackupStatus(); carregarBackupPill();
+    }));
+    $('#cfg-saldo-negativo')?.addEventListener('change', async ev => {
+        const val = ev.currentTarget.checked;
+        await api('/api/sistema/config', {json: {permitirSaldoNegativo: val}});
+        estado.sistema.permitirSaldoNegativo = val;
+        atualizarCalculo();
+        toast(val ? 'Saldo negativo permitido.' : 'Bloqueio de saldo negativo ativado.', 'ok');
+    });
     $('#arq-restaurar').addEventListener('change', async ev => {
         const arq = ev.target.files[0];
         ev.target.value = '';
         if (!arq) return;
-        if (!confirm(`Restaurar os dados do arquivo "${arq.name}"?\nSó funciona com o banco vazio.`)) return;
+        const aviso = estado.sistema.modo === 'web'
+            ? 'Isso substituirá os dados salvos neste navegador.'
+            : 'Só funciona com o banco vazio.';
+        if (!confirm(`Restaurar os dados do arquivo "${arq.name}"?\n${aviso}`)) return;
         await acao(null, async () => {
             const fd = new FormData();
             fd.append('arquivo', arq);
