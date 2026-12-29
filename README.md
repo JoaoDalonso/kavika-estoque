@@ -55,10 +55,12 @@ Aba *Relatórios e backup* → período → **Baixar planilha Excel** (ou `GET /
 
 Pré-requisitos: **MySQL** (XAMPP, MySQL Server ou `docker compose up -d`). O banco `kavika_estoque` e as tabelas são criados automaticamente (Flyway).
 
-### Opção 1 — Executável local (duplo clique)
+### Opção 1 — Download pronto / Executável local (duplo clique)
 
+- **Portal e download no GitHub Pages:** https://joaodalonso.github.io/kavika-estoque/
+- **Release portátil (Windows, Java 21 embutido):** baixe `KavikaEstoque-Portatil-Windows.zip` em [GitHub Releases](https://github.com/JoaoDalonso/kavika-estoque/releases), extraia e execute `KavikaEstoque.exe` (não precisa instalar Java).
 - **`KavikaEstoque.exe`** (na raiz do projeto): inicia o sistema com Java 21 da máquina.
-- **`dist\KavikaEstoque\KavikaEstoque.exe`** (pacote portátil com Java 21 embutido): funciona mesmo em outro computador Windows sem Java instalado (copie a pasta `dist\KavikaEstoque\` inteira para a máquina do João).
+- **`dist\KavikaEstoque\KavikaEstoque.exe`** (pacote portátil gerado localmente): funciona mesmo em outro computador Windows sem Java instalado.
 
 Ambos ligam o MySQL do XAMPP automaticamente (se estiver instalado e parado), iniciam o sistema, abrem `http://localhost:8085` no navegador e encerram com segurança ao fechar a janela.
 

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kavika Estoque — Controle Local de Produção e Estoque</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>K</text></svg>">
+    <style>
+        :root {
+            --azul: #1e3a8a;
+            --azul-escuro: #172554;
+            --azul-claro: #dbeafe;
+            --verde: #15803d;
+            --fundo: #f1f5f9;
+            --borda: #e2e8f0;
+            --texto: #0f172a;
+            --cinza: #475569;
+            --raio: 14px;
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--fundo); color: var(--texto); line-height: 1.55; }
+        header {
+            background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+            color: #fff;
+            padding: 36px 24px 44px;
+        }
+        .wrap { max-width: 980px; margin: 0 auto; }
+        .marca { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+        .logo {
+            width: 48px; height: 48px; border-radius: 12px; background: #fff; color: var(--azul);
+            display: grid; place-items: center; font-weight: 800; font-size: 1.6rem; flex-shrink: 0;
+        }
+        h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+        .sub { margin: 10px 0 22px; color: #dbeafe; max-width: 68ch; font-size: 1.03rem; }
+        .botoes { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px;
+            font-weight: 600; text-decoration: none; font-size: .96rem; transition: transform .1s ease, opacity .15s;
+        }
+        .btn:hover { transform: translateY(-1px); opacity: .95; }
+        .btn-primario { background: #fff; color: var(--azul); }
+        .btn-secundario { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+        main { padding: 26px 24px 56px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .cartao {
+            background: #fff; border: 1px solid var(--borda); border-radius: var(--raio);
+            padding: 20px 22px; box-shadow: 0 1px 3px rgba(15,23,42,.06); margin-bottom: 18px;
+        }
+        .cartao h2 { margin: 0 0 10px; font-size: 1.12rem; color: var(--azul); }
+        .cartao h3 { margin: 0 0 6px; font-size: 1rem; }
+        .cartao p, .cartao li { color: var(--cinza); margin: 6px 0; }
+        ol, ul { padding-left: 20px; margin: 8px 0; }
+        code {
+            background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px;
+            padding: 1px 6px; font-size: .9em; color: #0f172a;
+        }
+        .aviso {
+            background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+            border-radius: 10px; padding: 14px 16px; font-size: .92rem; margin-top: 12px;
+        }
+        .tag {
+            display: inline-block; background: var(--azul-claro); color: var(--azul);
+            font-weight: 700; font-size: .78rem; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+        }
+        footer { text-align: center; color: var(--cinza); font-size: .86rem; padding: 12px 24px 32px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <div class="marca">
+            <div class="logo">K</div>
+            <div>
+                <div style="font-size:.82rem;letter-spacing:.08em;opacity:.85;font-weight:700">KAVIKA</div>
+                <h1>Kavika Estoque &amp; Produção</h1>
+            </div>
+        </div>
+        <p class="sub">
+            Sistema local em Java + Spring Boot com banco MySQL no computador, backup automático no HD e geração de
+            planilha Excel completa (.xlsx) com 6 abas.
+        </p>
+        <div class="botoes">
+            <a class="btn btn-primario" href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/KavikaEstoque-Portatil-Windows.zip">
+                ⬇ Baixar para Windows (Portátil com Java 21)
+            </a>
+            <a class="btn btn-secundario" href="http://localhost:8085/" target="_blank" rel="noopener">
+                🖥 Abrir sistema local (localhost:8085)
+            </a>
+            <a class="btn btn-secundario" href="https://github.com/JoaoDalonso/kavika-estoque">
+                Ver código no GitHub
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="wrap">
+    <div class="cartao">
+        <span class="tag">Como rodar no computador (3 passos)</span>
+        <h2>Instalação rápida no Windows</h2>
+        <ol>
+            <li>Tenha o <b>MySQL</b> instalado localmente (por exemplo, o XAMPP). O sistema inicia o MySQL do XAMPP automaticamente ao abrir.</li>
+            <li>Baixe o arquivo <a href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/KavikaEstoque-Portatil-Windows.zip">KavikaEstoque-Portatil-Windows.zip</a> e extraia a pasta <code>KavikaEstoque</code> em qualquer lugar do computador (não precisa instalar Java).</li>
+            <li>Abra a pasta extraída e dê duplo clique em <code>KavikaEstoque.exe</code> — o navegador abrirá automaticamente em <code>http://localhost:8085</code>.</li>
+        </ol>
+        <div class="aviso">
+            <b>Nota técnica:</b> esta página no GitHub Pages serve apenas como portal de acesso e download. Como o
+            GitHub Pages não executa back-end Java nem banco MySQL, toda a operação, banco de dados e geração de
+            planilhas acontecem <b>100% localmente</b> no computador após abrir o <code>KavikaEstoque.exe</code>.
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="cartao">
+            <h3>Lançamento de produção</h3>
+            <p>Informe o item criado, a quantidade produzida e os insumos consumidos (manual ou pela receita padrão). Os insumos são debitados e o item criado é somado ao estoque.</p>
+        </div>
+        <div class="cartao">
+            <h3>Persistência segura no HD</h3>
+            <p>Tudo fica salvo no MySQL local e em cópias automáticas JSON + planilhas diárias em <code>%USERPROFILE%\KavikaEstoque\</code>. Limpar o cache/histórico do navegador não apaga nada.</p>
+        </div>
+        <div class="cartao">
+            <h3>Planilha Excel completa</h3>
+            <p>Exporta arquivo <code>.xlsx</code> com 6 abas: <b>Resumo</b>, <b>Cálculo por Item</b>, <b>Lançamentos</b>, <b>Detalhe de Insumos</b>, <b>Estoque Atual</b> e <b>Movimentações</b>.</p>
+        </div>
+    </div>
+
+    <div class="cartao">
+        <h2>Downloads alternativos</h2>
+        <ul>
+            <li><a href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/KavikaEstoque-Portatil-Windows.zip">KavikaEstoque-Portatil-Windows.zip</a> — pacote completo com Java 21 embutido e <code>KavikaEstoque.exe</code>.</li>
+            <li><a href="https://github.com/JoaoDalonso/kavika-estoque/releases/latest/download/kavika-estoque.jar">kavika-estoque.jar</a> — arquivo executável Java puro (requer Java 21 instalado).</li>
+            <li><a href="https://github.com/JoaoDalonso/kavika-estoque/releases">Todas as versões (GitHub Releases)</a></li>
+        </ul>
+    </div>
+</main>
+
+<footer>
+    Kavika Estoque · Java 21 · Spring Boot 3.5 · Flyway · MySQL · Apache POI
+</footer>
+</body>
+</html>
