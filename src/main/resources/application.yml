@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: kavika-estoque
+  datasource:
+    url: jdbc:mysql://${KAVIKA_DB_HOST:localhost}:${KAVIKA_DB_PORT:3306}/${KAVIKA_DB_NAME:kavika_estoque}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&connectionTimeZone=LOCAL
+    username: ${KAVIKA_DB_USER:root}
+    password: ${KAVIKA_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Sao_Paulo
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: America/Sao_Paulo
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  web:
+    resources:
+      cache-period: 0
+
+server:
+  address: ${KAVIKA_BIND:127.0.0.1}
+  port: ${KAVIKA_PORT:8085}
+  error:
+    include-message: always
+
+kavika:
+  # true  = aceita produzir mesmo sem saldo cadastrado (saldo fica negativo e é destacado em vermelho)
+  # false = bloqueia a produção quando falta insumo
+  permitir-saldo-negativo: ${KAVIKA_SALDO_NEGATIVO:true}
+  # pasta no HD com backups (JSON), relatórios diários (.xlsx) e logs
+  data-dir: ${KAVIKA_DATA_DIR:${user.home}/KavikaEstoque}
+  abrir-navegador: ${KAVIKA_ABRIR_NAVEGADOR:true}
+  backup:
+    habilitado: true
+    retencao-dias: 90
+    atraso-segundos: 3
+
+logging:
+  file:
+    name: ${kavika.data-dir}/logs/kavika.log
+  logback:
+    rollingpolicy:
+      max-history: 14
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kavika Estoque</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>K</text></svg>">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topo">
+    <div class="marca"><span class="logo">K</span><div><strong>KAVIKA</strong><small>Controle de Estoque e Produção</small></div></div>
+    <nav id="abas" aria-label="Seções">
+        <button class="aba ativa" data-aba="lancar">📝 Lançar produção</button>
+        <button class="aba" data-aba="estoque">📦 Estoque</button>
+        <button class="aba" data-aba="historico">🕘 Histórico</button>
+        <button class="aba" data-aba="relatorios">📊 Relatórios e backup</button>
+    </nav>
+    <div id="pill-backup" class="pill" title="Estado do backup local">backup…</div>
+</header>
+
+<main>
+    <!-- ======================================================= LANÇAR PRODUÇÃO -->
+    <section id="aba-lancar" class="painel">
+        <div class="cards" id="cards-hoje"></div>
+
+        <div id="boas-vindas" class="cartao aviso-inicio oculto">
+            <div>
+                <strong>Primeiros passos:</strong> cadastre seus <b>insumos</b> (ex.: mão francesa, parafuso) e os
+                <b>itens criados</b> para começar a lançar a produção.
+            </div>
+            <div class="acoes-inicio">
+                <button type="button" class="btn leve" id="btn-inicio-insumo">＋ Cadastrar insumo</button>
+                <button type="button" class="btn primario" id="btn-inicio-item">＋ Cadastrar item criado</button>
+            </div>
+        </div>
+
+        <div class="grade-2">
+            <form id="form-producao" class="cartao" autocomplete="off">
+                <h2>Novo lançamento</h2>
+                <div class="linha">
+                    <label class="campo">Operador
+                        <input id="p-operador" list="lista-operadores" maxlength="80" placeholder="Quem montou?">
+                        <datalist id="lista-operadores"></datalist>
+                    </label>
+                    <label class="campo grande">Item criado *
+                        <select id="p-item" required></select>
+                    </label>
+                    <label class="campo pequeno">Qtd. produzida *
+                        <input id="p-qtd" type="number" min="1" max="1000000" value="1" required>
+                    </label>
+                </div>
+
+                <div class="insumos-cabecalho">
+                    <h3>Insumos usados nesse item</h3>
+                    <div>
+                        <button type="button" class="btn leve" id="btn-receita" title="Preenche com a receita padrão × quantidade">↻ Usar receita padrão</button>
+                        <button type="button" class="btn leve" id="btn-add-insumo">＋ Adicionar insumo</button>
+                    </div>
+                </div>
+                <div id="p-insumos" class="lista-insumos"></div>
+
+                <label class="campo">Observação
+                    <textarea id="p-obs" rows="2" maxlength="500" placeholder="Opcional"></textarea>
+                </label>
+
+                <label class="check">
+                    <input type="checkbox" id="p-estoque" checked>
+                    Somar o item criado ao estoque (desmarque para apenas contabilizar a produção do dia)
+                </label>
+
+                <details class="avancado">
+                    <summary>Lançar em outra data/hora (esqueci de lançar)</summary>
+                    <label class="campo">Data e hora
+                        <input id="p-datahora" type="datetime-local">
+                    </label>
+                </details>
+
+                <div class="acoes">
+                    <button type="submit" class="btn primario grande" id="btn-registrar">✔ Registrar produção</button>
+                    <button type="button" class="btn" id="btn-limpar">Limpar</button>
+                </div>
+            </form>
+
+            <aside class="cartao" id="resumo-calculo">
+                <h2>Cálculo do lançamento</h2>
+                <div id="calculo-conteudo" class="vazio">Escolha o item criado e informe os insumos.</div>
+            </aside>
+        </div>
+
+        <div class="cartao">
+            <div class="titulo-linha">
+                <h2>Lançamentos de hoje</h2>
+                <button class="btn leve" id="btn-atualizar-hoje">↻ Atualizar</button>
+            </div>
+            <div class="tabela-wrap"><table id="tb-hoje"></table></div>
+        </div>
+    </section>
+
+    <!-- ======================================================= ESTOQUE -->
+    <section id="aba-estoque" class="painel oculto">
+        <div class="cartao">
+            <div class="titulo-linha">
+                <h2>Produtos e saldos</h2>
+                <button class="btn primario" id="btn-novo-produto">＋ Novo produto</button>
+            </div>
+            <div class="filtros">
+                <input id="e-busca" type="search" placeholder="Buscar por nome ou código…">
+                <select id="e-tipo">
+                    <option value="">Todos os tipos</option>
+                    <option value="INSUMO">Insumos</option>
+                    <option value="ITEM_CRIADO">Itens criados</option>
+                </select>
+                <label class="check"><input type="checkbox" id="e-inativos"> Mostrar inativos</label>
+            </div>
+            <div class="tabela-wrap"><table id="tb-estoque"></table></div>
+        </div>
+    </section>
+
+    <!-- ======================================================= HISTÓRICO -->
+    <section id="aba-historico" class="painel oculto">
+        <div class="cartao">
+            <div class="titulo-linha"><h2>Histórico</h2></div>
+            <div class="filtros">
+                <label class="campo inline">De <input type="date" id="h-inicio"></label>
+                <label class="campo inline">Até <input type="date" id="h-fim"></label>
+                <select id="h-visao">
+                    <option value="lancamentos">Lançamentos de produção</option>
+                    <option value="movimentacoes">Todas as movimentações de estoque</option>
+                </select>
+                <button class="btn" id="btn-historico">Buscar</button>
+            </div>
+            <div class="tabela-wrap"><table id="tb-historico"></table></div>
+        </div>
+    </section>
+
+    <!-- ======================================================= RELATÓRIOS -->
+    <section id="aba-relatorios" class="painel oculto">
+        <div class="cartao">
+            <div class="titulo-linha"><h2>Relatório do período</h2></div>
+            <div class="filtros">
+                <label class="campo inline">De <input type="date" id="r-inicio"></label>
+                <label class="campo inline">Até <input type="date" id="r-fim"></label>
+                <button class="btn leve" data-atalho="hoje">Hoje</button>
+                <button class="btn leve" data-atalho="ontem">Ontem</button>
+                <button class="btn leve" data-atalho="semana">7 dias</button>
+                <button class="btn leve" data-atalho="mes">Mês atual</button>
+                <button class="btn" id="btn-relatorio">Ver na tela</button>
+                <button class="btn primario" id="btn-excel">⬇ Baixar planilha Excel</button>
+            </div>
+            <div id="relatorio-conteudo" class="vazio">Escolha o período e clique em “Ver na tela” ou baixe a planilha completa.</div>
+        </div>
+
+        <div class="cartao">
+            <div class="titulo-linha"><h2>Backup local (HD)</h2></div>
+            <p class="texto-ajuda">Os dados ficam no banco MySQL do computador e, a cada alteração, uma cópia completa é gravada
+                automaticamente em arquivos no HD (fora do navegador). Limpar histórico/cache do navegador <strong>não apaga nada</strong>.</p>
+            <div id="backup-status" class="vazio">Carregando…</div>
+            <div class="filtros">
+                <button class="btn primario" id="btn-backup-agora">💾 Fazer backup agora</button>
+                <a class="btn" id="lnk-snapshot" href="/api/backup/snapshot">⬇ Baixar cópia (.json)</a>
+                <label class="btn" for="arq-restaurar">⬆ Restaurar de arquivo…</label>
+                <input type="file" id="arq-restaurar" accept=".json,application/json" hidden>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ======================================================= DIÁLOGOS -->
+<dialog id="dlg-produto">
+    <form method="dialog" id="form-produto" autocomplete="off">
+        <h2 id="dlg-produto-titulo">Novo produto</h2>
+        <div class="linha">
+            <label class="campo">Código *<input id="f-codigo" maxlength="40" required></label>
+            <label class="campo grande">Nome *<input id="f-nome" maxlength="150" required></label>
+        </div>
+        <div class="linha">
+            <label class="campo">Tipo *
+                <select id="f-tipo">
+                    <option value="INSUMO">Insumo (peça consumida)</option>
+                    <option value="ITEM_CRIADO">Item criado (montado)</option>
+                </select>
+            </label>
+            <label class="campo pequeno">Unidade<input id="f-unidade" maxlength="20" value="un"></label>
+            <label class="campo pequeno">Estoque mínimo<input id="f-minimo" type="number" min="0" value="0"></label>
+            <label class="campo pequeno" id="f-saldo-wrap">Saldo inicial<input id="f-saldo" type="number" min="0" value="0"></label>
+        </div>
+        <div id="f-receita-wrap">
+            <div class="insumos-cabecalho">
+                <h3>Receita padrão (opcional) — insumos para 1 unidade</h3>
+                <button type="button" class="btn leve" id="f-add-receita">＋ Adicionar insumo</button>
+            </div>
+            <div id="f-receita" class="lista-insumos"></div>
+        </div>
+        <div class="acoes">
+            <button type="button" class="btn" data-fechar>Cancelar</button>
+            <button type="submit" class="btn primario">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlg-mov">
+    <form method="dialog" id="form-mov" autocomplete="off">
+        <h2 id="dlg-mov-titulo">Movimentação</h2>
+        <p id="dlg-mov-info" class="texto-ajuda"></p>
+        <label class="campo"><span id="dlg-mov-rotulo">Quantidade</span>
+            <input id="m-qtd" type="number" min="0" required>
+        </label>
+        <label class="campo">Observação
+            <input id="m-obs" maxlength="500" placeholder="Ex.: nota fiscal, motivo…">
+        </label>
+        <div class="acoes">
+            <button type="button" class="btn" data-fechar>Cancelar</button>
+            <button type="submit" class="btn primario">Confirmar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlg-estorno">
+    <form method="dialog" id="form-estorno" autocomplete="off">
+        <h2>Estornar lançamento</h2>
+        <p id="dlg-estorno-info" class="texto-ajuda"></p>
+        <label class="campo">Motivo do estorno *
+            <input id="x-motivo" maxlength="300" required placeholder="Ex.: lançado em duplicidade">
+        </label>
+        <div class="acoes">
+            <button type="button" class="btn" data-fechar>Cancelar</button>
+            <button type="submit" class="btn perigo">Estornar</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
