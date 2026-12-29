@@ -28,11 +28,11 @@ public final class BancoLocalBootstrap {
     }
 
     public static void garantirMySqlLocalAtivo() {
-        if ("false".equalsIgnoreCase(env("KAVIKA_AUTO_MYSQL", "true"))) {
+        if ("false".equalsIgnoreCase(prop("kavika.auto-mysql", "true"))) {
             return;
         }
-        String host = env("KAVIKA_DB_HOST", "localhost");
-        int porta = inteiro(env("KAVIKA_DB_PORT", "3306"), 3306);
+        String host = prop("kavika.db.host", "localhost");
+        int porta = inteiro(prop("kavika.db.port", "3306"), 3306);
         if (!ehHostLocal(host) || portaAberta(host, porta, TIMEOUT_CONEXAO_MS)) {
             return;
         }
@@ -85,7 +85,7 @@ public final class BancoLocalBootstrap {
         cmd.add("--console");
 
         try {
-            Path logDir = Path.of(env("KAVIKA_DATA_DIR", System.getProperty("user.home") + "/KavikaEstoque"), "logs");
+            Path logDir = Path.of(prop("kavika.data-dir", System.getProperty("user.home") + "/KavikaEstoque"), "logs");
             Files.createDirectories(logDir);
             Path logArquivo = logDir.resolve("mysql-local.log");
 
@@ -133,8 +133,8 @@ public final class BancoLocalBootstrap {
                     cmd.add("-P");
                     cmd.add(String.valueOf(porta));
                     cmd.add("-u");
-                    cmd.add(env("KAVIKA_DB_USER", "root"));
-                    String senha = env("KAVIKA_DB_PASSWORD", "");
+                    cmd.add(prop("kavika.db.user", "root"));
+                    String senha = prop("kavika.db.password", "");
                     if (!senha.isEmpty()) {
                         cmd.add("-p" + senha);
                     }
@@ -152,8 +152,8 @@ public final class BancoLocalBootstrap {
         }, "kavika-mysql-shutdown"));
     }
 
-    private static String env(String nome, String padrao) {
-        String valor = System.getenv(nome);
+    private static String prop(String nome, String padrao) {
+        String valor = System.getProperty(nome);
         return (valor == null || valor.isBlank()) ? padrao : valor.trim();
     }
 

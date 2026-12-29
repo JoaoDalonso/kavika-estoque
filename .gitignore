@@ -1,5 +1,7 @@
 target/
 dist/
+*.exe
+application-local.yml
 .tools/
 *.log
 *.tmp

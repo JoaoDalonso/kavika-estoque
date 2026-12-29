@@ -36,7 +36,7 @@ Se o item tiver **receita padrão** (insumos por unidade), a tela já preenche `
 real usada pode ser ajustada. Entradas (compras), saídas avulsas e contagem de inventário são feitas na aba *Estoque*.
 
 Por padrão o sistema **aceita saldo negativo** (a produção não para; o produto fica em vermelho como alerta).
-Para bloquear: `KAVIKA_SALDO_NEGATIVO=false`.
+Para bloquear, defina `kavika.permitir-saldo-negativo: false` em `application-local.yml`.
 
 ## Planilha Excel (.xlsx)
 
@@ -59,16 +59,13 @@ Pré-requisitos: **MySQL** (XAMPP, MySQL Server ou `docker compose up -d`). O ba
 
 - **Portal e download no GitHub Pages:** https://joaodalonso.github.io/kavika-estoque/
 - **Release portátil (Windows, Java 21 embutido):** baixe `KavikaEstoque-Portatil-Windows.zip` em [GitHub Releases](https://github.com/JoaoDalonso/kavika-estoque/releases), extraia e execute `KavikaEstoque.exe` (não precisa instalar Java).
-- **`KavikaEstoque.exe`** (na raiz do projeto): inicia o sistema com Java 21 da máquina.
-- **`dist\KavikaEstoque\KavikaEstoque.exe`** (pacote portátil gerado localmente): funciona mesmo em outro computador Windows sem Java instalado.
-
-Ambos ligam o MySQL do XAMPP automaticamente (se estiver instalado e parado), iniciam o sistema, abrem `http://localhost:8085` no navegador e encerram com segurança ao fechar a janela.
-
-Para gerar novamente os executáveis após alterar o código:
+- **Gerar executáveis localmente:** para compilar `KavikaEstoque.exe` e o pacote portátil `dist\KavikaEstoque\` a partir do código-fonte, execute:
 
 ```bat
 gerar-executavel.bat
 ```
+
+Os executáveis ligam o MySQL do XAMPP automaticamente (se estiver instalado e parado), iniciam o sistema, abrem `http://localhost:8085` no navegador e encerram com segurança ao fechar a janela.
 
 ### Opção 2 — Linha de comando / `.bat`
 
@@ -77,19 +74,7 @@ mvnw.cmd clean package
 iniciar.bat
 ```
 
-O servidor só aceita conexões da própria máquina (`127.0.0.1`).
-
-### Configuração (variáveis de ambiente opcionais)
-
-| Variável | Padrão |
-|---|---|
-| `KAVIKA_DB_HOST` / `KAVIKA_DB_PORT` / `KAVIKA_DB_NAME` | `localhost` / `3306` / `kavika_estoque` |
-| `KAVIKA_DB_USER` / `KAVIKA_DB_PASSWORD` | `root` / *(vazio)* |
-| `KAVIKA_PORT` | `8085` |
-| `KAVIKA_BIND` | `127.0.0.1` (use `0.0.0.0` para acessar de outros aparelhos da rede) |
-| `KAVIKA_DATA_DIR` | `%USERPROFILE%\KavikaEstoque` |
-| `KAVIKA_SALDO_NEGATIVO` | `true` |
-| `KAVIKA_ABRIR_NAVEGADOR` | `true` |
+O servidor só aceita conexões da própria máquina (`127.0.0.1`). Para ajustes locais de porta, pasta de dados ou credenciais de banco sem alterar o repositório, crie um arquivo `application-local.yml` na pasta da aplicação (ignorado pelo Git).
 
 > O sistema não tem login (uso local em um único computador). Se for expor na rede, coloque autenticação antes.
 

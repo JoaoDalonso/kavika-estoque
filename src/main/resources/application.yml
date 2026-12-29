@@ -1,10 +1,12 @@
 spring:
   application:
     name: kavika-estoque
+  config:
+    import: optional:file:./application-local.yml
   datasource:
-    url: jdbc:mysql://${KAVIKA_DB_HOST:localhost}:${KAVIKA_DB_PORT:3306}/${KAVIKA_DB_NAME:kavika_estoque}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&connectionTimeZone=LOCAL
-    username: ${KAVIKA_DB_USER:root}
-    password: ${KAVIKA_DB_PASSWORD:}
+    url: jdbc:mysql://localhost:3306/kavika_estoque?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&connectionTimeZone=LOCAL
+    username: root
+    password:
     hikari:
       maximum-pool-size: 5
       connection-timeout: 10000
@@ -31,18 +33,18 @@ spring:
       cache-period: 0
 
 server:
-  address: ${KAVIKA_BIND:127.0.0.1}
-  port: ${KAVIKA_PORT:8085}
+  address: 127.0.0.1
+  port: 8085
   error:
     include-message: always
 
 kavika:
   # true  = aceita produzir mesmo sem saldo cadastrado (saldo fica negativo e é destacado em vermelho)
   # false = bloqueia a produção quando falta insumo
-  permitir-saldo-negativo: ${KAVIKA_SALDO_NEGATIVO:true}
+  permitir-saldo-negativo: true
   # pasta no HD com backups (JSON), relatórios diários (.xlsx) e logs
-  data-dir: ${KAVIKA_DATA_DIR:${user.home}/KavikaEstoque}
-  abrir-navegador: ${KAVIKA_ABRIR_NAVEGADOR:true}
+  data-dir: ${user.home}/KavikaEstoque
+  abrir-navegador: true
   backup:
     habilitado: true
     retencao-dias: 90
